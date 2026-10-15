@@ -6,7 +6,25 @@ const httpStatusText = require('../utils/httpStatusText');
 const sendEmail = require('../utils/email');
 const crypto = require('crypto');
 const signToken = id => {
-  return jwt.sign({ id }, process.env.SECRET_KEY, { expiresIn: '30d' });
+  return jwt.sign({ id }, process.env.SECRET_KEY, {
+    expiresIn: process.env.JWT_EXPIRES_IN
+  });
+};
+
+const creatSendToken = (user, statusCode, res) => {
+  const token = signToken(user._id);
+  const cookieOptions = {
+    expires: new Date(
+      Date.now() + process.env.JWT_COOKIE_EXPIRES_IN * 24 * 60 * 60 * 1000
+    ),
+    httpOnly: true
+  };
+  if (process.env.NODE_ENV === 'production') cookieOptions.secure = true;
+  res.cookie('jwt', token, cookieOptions);
+  user.password = undefined;
+  res
+    .status(statusCode)
+    .json({ status: httpStatusText.SUCCESS, token, data: { user } });
 };
 const signup = asyncWrapper(async (req, res, next) => {
   const {
@@ -29,10 +47,7 @@ const signup = asyncWrapper(async (req, res, next) => {
     passwordConfirm,
     passwordChangedAt
   });
-  const token = signToken(user._id);
-  res
-    .status(201)
-    .json({ status: httpStatusText.SUCCESS, token, data: { user } });
+  creatSendToken(user, 201, res);
 });
 
 const login = asyncWrapper(async (req, res, next) => {
@@ -112,7 +127,7 @@ const resetPassword = asyncWrapper(async (req, res, next) => {
     .createHash('sha256')
     .update(resetToken)
     .digest('hex');
-    
+
   const user = await User.findOne({
     passwordResetToken,
     passwordResetExpires: { $gt: Date.now() }

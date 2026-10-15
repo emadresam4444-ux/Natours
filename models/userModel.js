@@ -50,7 +50,12 @@ const userSchema = new mongoose.Schema({
   },
   passwordChangedAt: Date,
   passwordResetToken: String,
-  passwordResetExpires: Date
+  passwordResetExpires: Date,
+  active: {
+    type: Boolean,
+    default: true,
+    select: false
+  }
 });
 userSchema.pre('save', async function() {
   if (!this.isModified('password')) return;
@@ -61,7 +66,9 @@ userSchema.pre('save', async function() {
     this.passwordChangedAt = Date.now() - 1000;
   }
 });
-
+userSchema.pre(/^find/, function() {
+  this.find({ active: { $ne: false } });
+});
 userSchema.method('correctPassword', async function(candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 });
