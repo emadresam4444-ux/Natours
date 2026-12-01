@@ -9,6 +9,7 @@ const globalErrorHandler = require(`${__dirname}/controllers/errorController`);
 const AppError = require(`${__dirname}/utils/AppError`);
 const tourRouter = require('./routes/tourRoutes');
 const userRouter = require('./routes/userRoutes');
+const reviewRouter = require('./routes/reviewRoutes');
 const app = express();
 
 // 1)GLOBAL MIDDLEWARES
@@ -36,6 +37,7 @@ app.use((req, res, next) => {
 
 app.use('/api/v1/tour', tourRouter);
 app.use('/api/v1/user', userRouter);
+app.use('/api/v1/review', reviewRouter);
 app.all('*', (req, res, next) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
 });

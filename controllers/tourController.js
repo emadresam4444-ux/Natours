@@ -1,7 +1,7 @@
 const TourModel = require('../models/tourModel');
 const asyncWrapper = require('../middleware/asyncWrapper');
 const ApiFeatures = require('../utils/ApiFeatures');
-const AppError = require(`${__dirname}/../utils/AppError`);
+const AppError = require('../utils/AppError');
 const aliasTopTours = (req, res, next) => {
   if (!req.query.sort) {
     req.query.sort = '-ratingsAverage,price';
@@ -129,7 +129,8 @@ const createTour = asyncWrapper(async (req, res) => {
     images,
     startDates,
     secretTour,
-    priceAfterDiscount
+    priceAfterDiscount,
+    guides
   } = req.body;
   const tour = await TourModel.create({
     name,
@@ -145,7 +146,8 @@ const createTour = asyncWrapper(async (req, res) => {
     images,
     startDates,
     secretTour,
-    priceAfterDiscount
+    priceAfterDiscount,
+    guides
   });
   res.status(201).json({ status: 'success', data: tour });
 });
