@@ -3,6 +3,8 @@ const asyncWrapper = require('../middleware/asyncWrapper');
 const ApiFeatures = require('../utils/ApiFeatures');
 const AppError = require('../utils/AppError');
 const httpStatusText = require('../utils/httpStatusText');
+const factory = require('./handlerFactory');
+
 const getReview = asyncWrapper(async (req, res, next) => {
   const tourId = req.params.tourId;
   const reviews = await Review.find({ tour: tourId });
@@ -35,4 +37,5 @@ const createReview = asyncWrapper(async (req, res, next) => {
     data: myReview
   });
 });
-module.exports = { getReview, createReview };
+const deleteReview = factory.deleteOne(Review);
+module.exports = { getReview, createReview, deleteReview };

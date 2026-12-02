@@ -2,6 +2,8 @@ const User = require('../models/userModel');
 const asyncWrapper = require('../middleware/asyncWrapper');
 const httpStatusText = require('../utils/httpStatusText');
 const appError = require('../utils/AppError');
+const factory = require('./handlerFactory');
+
 const getAllUsers = asyncWrapper(async (req, res) => {
   const users = await User.find();
   res.status(200).json({
@@ -29,12 +31,7 @@ const updateUser = (req, res) => {
     message: 'This route is not yet defined!'
   });
 };
-const deleteUser = (req, res) => {
-  res.status(500).json({
-    status: 'error',
-    message: 'This route is not yet defined!'
-  });
-};
+const deleteUser = factory.deleteOne(User);
 const filterObj = (obj, ...allowedfileds) => {
   const newObj = {};
   Object.keys(obj).forEach(el => {

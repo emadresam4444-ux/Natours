@@ -12,12 +12,12 @@ const {
   signup,
   login,
   protect,
+  restrictTo,
   forgetPassword,
   resetPassword,
   updatePassword
 } = require(`${__dirname}/../controllers/authController`);
 const router = express.Router();
-
 router.route('/signup').post(signup);
 router.route('/login').post(login);
 router.route('/forgetPassword').post(forgetPassword);
@@ -32,8 +32,8 @@ router
 
 router
   .route('/:id')
-  .get(getUser)
-  .patch(updateUser)
-  .delete(deleteUser);
+  .get(protect, restrictTo('admin'), getUser)
+  .patch(protect, restrictTo('admin'), updateUser)
+  .delete(protect, restrictTo('admin'), deleteUser);
 
 module.exports = router;

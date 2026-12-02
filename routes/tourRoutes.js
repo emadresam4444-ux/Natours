@@ -9,7 +9,6 @@ const {
   getTourStats,
   getMonthlyPlan
 } = require('../controllers/tourController');
-const { getReview, createReview } = require('../controllers/reviewController');
 const { protect, restrictTo } = require('../controllers/authController');
 const router = express.Router();
 const reviewRoutes = require('./reviewRoutes');
