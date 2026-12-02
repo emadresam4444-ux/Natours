@@ -102,7 +102,7 @@ const getAllTours = asyncWrapper(async (req, res) => {
 
 const getTour = asyncWrapper(async (req, res, next) => {
   const tourId = req.params.id;
-  const tour = await TourModel.findById(tourId);
+  const tour = await TourModel.findById(tourId).populate('reviews');
   if (!tour) {
     return next(new AppError('This tour not found', 404));
   }

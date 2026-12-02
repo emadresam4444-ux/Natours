@@ -143,11 +143,17 @@ tourSchema.pre(/^find/, function() {
   this.start = Date.now();
 });
 
-tourSchema.pre(/^find/, function() {
-  this.populate({
-    path: 'guides',
-    select: '-__v -passwordChangedAt -passwordResetToken -passwordResetExpires'
-  });
+// tourSchema.pre(/^find/, function() {
+//   this.populate({
+//     path: 'guides',
+//     select: '-__v -passwordChangedAt -passwordResetToken -passwordResetExpires'
+//   });
+// });
+
+tourSchema.virtual('reviews', {
+  ref: 'Review',
+  foreignField: 'tour', //tour_id=123
+  localField: '_id' //_id=123
 });
 
 tourSchema.post(/^find/, function(docs) {
