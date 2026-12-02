@@ -2,6 +2,7 @@ const TourModel = require('../models/tourModel');
 const asyncWrapper = require('../middleware/asyncWrapper');
 const ApiFeatures = require('../utils/ApiFeatures');
 const AppError = require('../utils/AppError');
+const factory = require('./handlerFactory');
 const aliasTopTours = (req, res, next) => {
   if (!req.query.sort) {
     req.query.sort = '-ratingsAverage,price';
@@ -166,11 +167,7 @@ const updateTour = asyncWrapper(async (req, res) => {
   });
 });
 
-const deleteTour = asyncWrapper(async (req, res) => {
-  const tourId = req.params.id;
-  const tour = await TourModel.findByIdAndDelete(tourId);
-  res.status(204).send();
-});
+const deleteTour = factory.deleteOne(TourModel);
 
 module.exports = {
   getAllTours,
