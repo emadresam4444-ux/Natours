@@ -6,7 +6,8 @@ const {
   updateUser,
   deleteUser,
   updateMe,
-  deleteMe
+  deleteMe,
+  getMe
 } = require('./../controllers/userController');
 const {
   signup,
@@ -23,17 +24,23 @@ router.route('/login').post(login);
 router.route('/forgetPassword').post(forgetPassword);
 router.route('/resetPassword/:resetToken').post(resetPassword);
 router.route('/updatePassword').post(protect, updatePassword);
-router.route('/updateMe').patch(protect, updateMe);
-router.route('/deleteMe').delete(protect, deleteMe);
+
+router.use(protect);
+router.route('/updateMe').patch(updateMe);
+router.route('/deleteMe').delete(deleteMe);
+router.route('/me').get(getMe, getUser);
+
+router.use(restrictTo('admin'));
+
 router
   .route('/')
-  .get(protect, getAllUsers)
+  .get(getAllUsers)
   .post(createUser);
 
 router
   .route('/:id')
-  .get(protect, restrictTo('admin'), getUser)
-  .patch(protect, restrictTo('admin'), updateUser)
-  .delete(protect, restrictTo('admin'), deleteUser);
+  .get(getUser)
+  .patch(updateUser)
+  .delete(deleteUser);
 
 module.exports = router;

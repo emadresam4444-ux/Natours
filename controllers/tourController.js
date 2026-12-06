@@ -1,7 +1,5 @@
 const TourModel = require('../models/tourModel');
 const asyncWrapper = require('../middleware/asyncWrapper');
-const ApiFeatures = require('../utils/ApiFeatures');
-const AppError = require('../utils/AppError');
 const factory = require('./handlerFactory');
 const aliasTopTours = (req, res, next) => {
   if (!req.query.sort) {
@@ -84,89 +82,10 @@ const getMonthlyPlan = asyncWrapper(async (req, res) => {
   });
 });
 
-const getAllTours = asyncWrapper(async (req, res) => {
-  let features = new ApiFeatures(TourModel.find(), req.query)
-    .filter()
-    .sort()
-    .limit()
-    .paginate();
-
-  const tours = await features.query;
-  res.status(200).json({
-    status: 'success',
-    results: tours.length,
-    data: {
-      tours
-    }
-  });
-});
-
-const getTour = asyncWrapper(async (req, res, next) => {
-  const tourId = req.params.id;
-  const tour = await TourModel.findById(tourId).populate('reviews');
-  if (!tour) {
-    return next(new AppError('This tour not found', 404));
-  }
-  res.status(200).json({
-    status: 'success',
-    data: {
-      tour
-    }
-  });
-});
-
-const createTour = asyncWrapper(async (req, res) => {
-  const {
-    name,
-    duration,
-    maxGroupSize,
-    difficulty,
-    ratingsAverage,
-    ratingsQuantity,
-    price,
-    summary,
-    description,
-    imageCover,
-    images,
-    startDates,
-    secretTour,
-    priceAfterDiscount,
-    guides
-  } = req.body;
-  const tour = await TourModel.create({
-    name,
-    duration,
-    maxGroupSize,
-    difficulty,
-    ratingsAverage,
-    ratingsQuantity,
-    price,
-    summary,
-    description,
-    imageCover,
-    images,
-    startDates,
-    secretTour,
-    priceAfterDiscount,
-    guides
-  });
-  res.status(201).json({ status: 'success', data: tour });
-});
-
-const updateTour = asyncWrapper(async (req, res) => {
-  const tourId = req.params.id;
-  const tour = await TourModel.findByIdAndUpdate(tourId, req.body, {
-    new: true,
-    runValidators: true
-  });
-  res.status(200).json({
-    status: 'success',
-    data: {
-      tour: tour
-    }
-  });
-});
-
+const getAllTours = factory.getAll(TourModel);
+const getTour = factory.getOne(TourModel, { path: 'reviews' });
+const createTour = factory.createOne(TourModel);
+const updateTour = factory.updateOne(TourModel);
 const deleteTour = factory.deleteOne(TourModel);
 
 module.exports = {

@@ -14,16 +14,18 @@ const router = express.Router();
 const reviewRoutes = require('./reviewRoutes');
 router.route('/top-tours').get(aliasTopTours, getAllTours);
 router.route('/stats').get(getTourStats);
-router.route('/monthly-plan/:year').get(getMonthlyPlan);
+router
+  .route('/monthly-plan/:year')
+  .get(protect, restrictTo('admin', 'lead-guide', 'guide'), getMonthlyPlan);
 router
   .route('/')
   .get(getAllTours)
-  .post(createTour);
+  .post(protect, restrictTo('admin', 'lead-guide'), createTour);
 
 router
   .route('/:id')
   .get(getTour)
-  .patch(updateTour)
+  .patch(protect, restrictTo('admin', 'lead-guide'), updateTour)
   .delete(protect, restrictTo('admin', 'lead-guide'), deleteTour);
 
 router.use('/:tourId/reviews', reviewRoutes);

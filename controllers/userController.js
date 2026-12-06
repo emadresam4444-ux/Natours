@@ -4,33 +4,15 @@ const httpStatusText = require('../utils/httpStatusText');
 const appError = require('../utils/AppError');
 const factory = require('./handlerFactory');
 
-const getAllUsers = asyncWrapper(async (req, res) => {
-  const users = await User.find();
-  res.status(200).json({
-    status: httpStatusText.SUCCESS,
-    data: users
-  });
-});
-const getUser = asyncWrapper(async (req, res) => {
-  const userId = req.params.id;
-  const user = await User.findById(userId);
-  res.status(200).json({
-    status: httpStatusText.SUCCESS,
-    data: user
-  });
-});
+const getAllUsers = factory.getAll(User);
+const getUser = factory.getOne(User);
 const createUser = (req, res) => {
   res.status(500).json({
     status: 'error',
-    message: 'This route is not yet defined!'
+    message: 'This route is not yet defined! Please use Sign up'
   });
 };
-const updateUser = (req, res) => {
-  res.status(500).json({
-    status: 'error',
-    message: 'This route is not yet defined!'
-  });
-};
+const updateUser = factory.updateOne(User);
 const deleteUser = factory.deleteOne(User);
 const filterObj = (obj, ...allowedfileds) => {
   const newObj = {};
@@ -64,6 +46,10 @@ const deleteMe = asyncWrapper(async (req, res, next) => {
     data: null
   });
 });
+const getMe = (req, res, next) => {
+  req.params.id = req.user.id;
+  next();
+};
 module.exports = {
   getAllUsers,
   getUser,
@@ -71,5 +57,6 @@ module.exports = {
   updateUser,
   deleteUser,
   updateMe,
-  deleteMe
+  deleteMe,
+  getMe
 };
